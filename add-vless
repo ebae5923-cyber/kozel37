@@ -1,0 +1,89 @@
+#!/bin/bash
+clear
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+NS=$(grep SLOWDNS_DOMAIN /etc/slowdns/slowdns.env 2>/dev/null | cut -d'"' -f2)
+PUBKEY=$(cat /etc/slowdns/server.pub 2>/dev/null)
+if [ -z "$NS" ]; then NS="ns.$DOMAIN"; fi
+if [ -z "$PUBKEY" ]; then PUBKEY="Belum Install SlowDNS"; fi
+
+echo -e "=== BUAT AKUN VLESS ==="
+read -p "Username : " user
+read -p "Masa Aktif (Hari) : " masaaktif
+read -p "User Quota (GB, 0 = Unlimited) : " quota
+read -p "User IP Limit (0 = Unlimited) : " iplimit
+
+if grep -q "\"$user\"" /etc/xray/config.json; then
+echo "Username udah ada!"
+sleep 1
+vless-menu
+exit 0
+fi
+
+uuid=$(cat /proc/sys/kernel/random/uuid)
+exp=$(date -d "$masaaktif days" +"%Y-%m-%d")
+tgl=$(date -d "0 days" +"%d %b, %Y")
+expe=$(date -d "$masaaktif days" +"%d %b, %Y")
+
+# Tambah ke config.json
+sed -i '/#vless$/a\### '"$user $exp"'\
+},{"id": "'""$uuid""'","email": "'""$user""'"}' /etc/xray/config.json
+sed -i '/#vlessgrpc$/a\### '"$user $exp"'\
+},{"id": "'""$uuid""'","email": "'""$user""'"}' /etc/xray/config.json
+
+# Simpan Quota & IP
+if [ "$quota" != "0" ] && [ "$quota" != "" ]; then
+  mkdir -p /etc/vless
+  echo "$((quota * 1024 * 1024 * 1024))" > /etc/vless/$user
+fi
+if [ "$iplimit" != "0" ] && [ "$iplimit" != "" ]; then
+  mkdir -p /etc/limit/vless
+  echo "$iplimit" > /etc/limit/vless/$user
+fi
+
+# Buat 3 Link VLESS
+vlesslink="vless://$uuid@$DOMAIN:443?path=/vless&security=tls&encryption=none&type=ws&host=$DOMAIN&sni=$DOMAIN#$user-WS-TLS"
+vlesslink1="vless://$uuid@$DOMAIN:80?path=/vless&security=none&encryption=none&type=ws&host=$DOMAIN#$user-WS-NTLS"
+vlesslink2="vless://$uuid@$DOMAIN:443?mode=gun&security=tls&encryption=none&type=grpc&serviceName=vless-grpc&sni=$DOMAIN#$user-gRPC"
+
+systemctl restart xray
+
+mkdir -p /var/www/html
+cat > /var/www/html/vless-$user.txt <<END
+◇━━━━━━━━━━━━━━━━━◇
+ Xray/Vless Account
+◇━━━━━━━━━━━━━━━━━◇
+Remarks          : $user
+Domain           : $DOMAIN
+User Quota       : $quota GB
+User Ip          : $iplimit IP
+Port TLS         : 443, 8443, 2087, 2096
+Port none TLS    : 80, 8080, 8880, 2082
+id               : $uuid
+Xray Dns         : $NS
+Pubkey           : $PUBKEY
+Encryption       : none
+Network          : ws
+Path             : /vless
+Dynamic          : -
+ServiceName      : vless-grpc
+◇━━━━━━━━━━━━━━━━━◇
+Link TLS         : $vlesslink
+◇━━━━━━━━━━━━━━━━━◇
+Link none TLS    : $vlesslink1
+◇━━━━━━━━━━━━━━━━━◇
+Link GRPC        : $vlesslink2
+◇━━━━━━━━━━━━━━━━━◇
+Format OpenClash : https://$DOMAIN:81/vless-$user.txt
+◇━━━━━━━━━━━━━━━━━◇
+Aktif Selama     : $masaaktif Hari
+Dibuat Pada      : $tgl
+Berakhir Pada    : $expe
+◇━━━━━━━━━━━━━━━━━◇
+END
+
+clear
+cat /var/www/html/vless-$user.txt
+echo ""
+echo "Press any key to back on menu"
+read -n 1 -s -r
+vless-menu
