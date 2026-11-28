@@ -1,0 +1,101 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; GRN='\e[1;32m'; RED='\e[1;31m'; PNK='\e[1;35m'; ORG='\e[38;5;208m'; WHT='\e[1;37m'; BLU='\e[1;34m'; BG='\e[48;5;54m'
+
+MYIP=$(curl -s ipv4.icanhazip.com)
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null || echo "Belum Set")
+NSDOMAIN=$(cat /etc/xray/nsdomain 2>/dev/null || echo "Belum Set")
+OS=$(grep -w PRETTY_NAME /etc/os-release | cut -d '"' -f2)
+RAM_USED=$(free -m | awk 'NR==2{printf "%.1f", $3/1024}')
+RAM_TOTAL=$(free -m | awk 'NR==2{printf "%.1f", $2/1024}')
+ISP=$(curl -s ip-api.com/json/$MYIP | grep -o '"isp":"[^"]*"' | cut -d '"' -f4)
+CITY=$(curl -s ip-api.com/json/$MYIP | grep -o '"city":"[^"]*"' | cut -d '"' -f4)
+[ -z "$ISP" ] && ISP="Unknown"
+[ -z "$CITY" ] && CITY="Unknown"
+USER_AUTO="$(whoami)@$(hostname)"
+cek(){ if systemctl is-active --quiet $1; then echo -e "${GRN}ON ●${NC}"; else echo -e "${RED}OFF ●${NC}"; fi; }
+SSH_S=$(cek ssh); XRAY_S=$(cek xray); SLOW_S=$(cek server); OVPN_S=$(cek openvpn); ZIP_S=$(cek zip); DNS_S=$(cek client); DROP_S=$(cek dropbear)
+SSH_N=$(grep -c "/bin/bash" /etc/passwd)
+VMESS_N=$(grep -c "###" /etc/xray/config.json 2>/dev/null || true)
+[ -z "$VMESS_N" ] && VMESS_N=0
+VLESS_N=0; TROJAN_N=0; ZIP_N=0; OVPN_N=0
+
+# SYSTEM - GARIS CYAN, DALEM UNGU, JUDUL KUNING
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}◆ SYSTEM INFORMATION${NC}                                     ${BG}${CYA}│${NC}"
+printf "${BG}${CYA}│ ${WHT}%-10s : %s${NC}\n" "OS" "$OS"
+printf "${BG}${CYA}│ ${WHT}%-10s : %sGB / %sGB${NC}\n" "RAM" "$RAM_USED" "$RAM_TOTAL"
+printf "${BG}${CYA}│ ${WHT}%-10s : %s${NC}\n" "IP VPS" "$MYIP"
+printf "${BG}${CYA}│ ${WHT}%-10s : %s${NC}\n" "DOMAIN" "$DOMAIN"
+printf "${BG}${CYA}│ ${WHT}%-10s : %s${NC}\n" "NS DNS" "$NSDOMAIN"
+printf "${BG}${CYA}│ ${WHT}%-10s : %s${NC}\n" "ISP" "$ISP"
+printf "${BG}${CYA}│ ${WHT}%-10s : %s${NC}\n" "CITY" "$CITY"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────╯${NC}"
+echo ""
+
+# SERVICE - GARIS HIJAU, JUDUL HIJAU, 3 KOLOM
+echo -e "${BG}${GRN}╭────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${GRN}│ ${GRN}◆ SERVICE STATUS${NC}                                         ${BG}${GRN}│${NC}"
+echo -e "${BG}${GRN}│ ${WHT}SSH : $SSH_S      XRAY : $XRAY_S      SLOWDNS : $SLOW_S${NC}"
+echo -e "${BG}${GRN}│ ${WHT}OVPN : $OVPN_S     ZIP VPN : $ZIP_S    DNSTT : $DNS_S${NC}"
+echo -e "${BG}${GRN}│ ${WHT}DROPBEAR : $DROP_S${NC}"
+echo -e "${BG}${GRN}╰────────────────────────────────────────────────────────╯${NC}"
+echo ""
+
+# ACCOUNT - GARIS PINK, JUDUL PINK, URUTAN KAYA GAMBAR
+echo -e "${BG}${PNK}╭────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${PNK}│ ${PNK}◆ ACCOUNT${NC}                                                ${BG}${PNK}│${NC}"
+printf "${BG}${PNK}│ ${WHT}%-12s : %s      %-12s : %s      %-12s : %s${NC}\n" "SSH" "$SSH_N" "VLESS" "$VLESS_N" "TROJAN" "$TROJAN_N"
+printf "${BG}${PNK}│ ${WHT}%-12s : %s      %-12s : %s      %-12s : %s${NC}\n" "VMESS" "$VMESS_N" "ZIP VPN" "$ZIP_N" "OVPN" "$OVPN_N"
+echo -e "${BG}${PNK}╰────────────────────────────────────────────────────────╯${NC}"
+echo ""
+
+# MAIN MENU - GARIS KUNING, WARNA PER BLOK KAYA GAMBAR
+echo -e "${BG}${YEL}╭────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${YEL}│ ${YEL}◆ [MAIN MENU]${NC}                                            ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[01] SSH MENU${WHT}      ${YEL}[08] BANDWIDTH${WHT}     ${ORG}[15] RESTART${NC}      ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[02] VMESS MENU${WHT}    ${YEL}[09] INFO PORT${WHT}     ${ORG}[16] DOMAIN & NS${NC}  ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[03] VLESS MENU${WHT}    ${YEL}[10] CEK LOGIN${WHT}     ${ORG}[17] CERT SSL${NC}     ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[04] TROJAN MENU${WHT}   ${YEL}[11] LIST AKUN${WHT}     ${ORG}[18] CLEAR CACHE${NC}  ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[05] SLOWDNS MENU${WHT}  ${YEL}[12] RUNNING LOG${WHT}   ${ORG}[19] BACKUP${NC}        ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[06] OVPN MENU${WHT}     ${YEL}[13] DEL AKUN${WHT}      ${ORG}[20] DROPBEAR${NC}      ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[07] ZIP VPN MENU${WHT}  ${YEL}[14] AUTO REBOOT${WHT}   ${ORG}[21] SPEEDTEST${NC}    ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[22] SERVICE MENU${WHT}  ${YEL}[00] ${PNK}EXIT${NC}                                  ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}╰────────────────────────────────────────────────────────╯${NC}"
+echo ""
+
+# FOOTER - GARIS CYAN, DALEM UNGU
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${WHT}Version       : V3.0 KOZEL37${NC}                           ${BG}${CYA}│${NC}"
+printf "${BG}${CYA}│ ${WHT}%-13s : %s${NC}\n" "User" "$USER_AUTO"
+echo -e "${BG}${CYA}│ ${GRN}Script Status : $(date +%Y-%m-%d) (Active)${NC}               ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Select option [00-22] : ${NC}                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────╯${NC}"
+echo ""
+read -p " Pilih : " opt
+case $opt in
+  01|1) ssh-menu ;;
+  02|2) vmess-menu ;;
+  03|3) vless-menu ;;
+  04|4) trojan-menu ;;
+  05|5) slowdns-menu ;;
+  06|6) ovpn-menu ;;
+  07|7) zip-menu ;;
+  08|8) bandwidth ;;
+  09|9) info-port ;;
+  10) cek-login ;;
+  11) list-akun ;;
+  12) running-log ;;
+  13) del-akun ;;
+  14) auto-reboot ;;
+  15) restart ;;
+  16) domain-ns ;;
+  17) cert-ssl ;;
+  18) clear-cache ;;
+  19) backup ;;
+  20) dropbear ;;
+  21) speedtest ;;
+  22) service-menu ;;
+  00|0) clear; echo "Thanks - KOZEL37"; exit 0 ;;
+  *) echo "Pilihan salah!"; sleep 1; menu ;;
+esac
