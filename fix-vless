@@ -1,0 +1,152 @@
+#!/bin/bash
+clear
+echo "Lagi bikin semua file VLESS..."
+
+# [2] HAPUS
+cat > /usr/bin/del-vless <<'ENDDEL'
+#!/bin/bash
+clear
+echo -e "=== HAPUS AKUN VLESS ==="
+read -p "Username : " user
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; vless-menu; exit 0; fi
+exp=$(grep -w "^### $user" /etc/xray/config.json | cut -d' ' -f3)
+sed -i "/^### $user $exp/,/^},{/d" /etc/xray/config.json
+sed -i "/^### $user $exp/,/^},{/d" /etc/xray/config.json
+rm -f /etc/vless/$user /etc/limit/vless/$user /var/www/html/vless-$user.txt
+systemctl restart xray
+echo "Akun $user berhasil dihapus!"
+sleep 1
+vless-menu
+ENDDEL
+
+# [3] PERPANJANG
+cat > /usr/bin/renew-vless <<'ENDRENEW'
+#!/bin/bash
+clear
+echo -e "=== PERPANJANG VLESS ==="
+read -p "Username : " user
+read -p "Tambah Hari : " masaaktif
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; vless-menu; exit 0; fi
+exp=$(grep -w "^### $user" /etc/xray/config.json | cut -d' ' -f3)
+new_exp=$(date -d "$exp +$masaaktif days" +%Y-%m-%d)
+sed -i "s/^### $user $exp/### $user $new_exp/g" /etc/xray/config.json
+systemctl restart xray
+echo "Diperpanjang sampai $new_exp"
+sleep 1
+vless-menu
+ENDRENEW
+
+# [4] CEK USER LOGIN
+cat > /usr/bin/cek-vless <<'ENDCEK'
+#!/bin/bash
+clear
+echo -e "=== CEK USER LOGIN VLESS ==="
+echo ""
+cat /var/log/xray/access.log 2>/dev/null | grep -w "email" | cut -d' ' -f3 | sort | uniq
+echo ""
+echo "User di config:"
+grep "^###" /etc/xray/config.json | cut -d' ' -f2
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+vless-menu
+ENDCEK
+
+# [5] LIST MEMBER
+cat > /usr/bin/member-vless <<'ENDMEMBER'
+#!/bin/bash
+clear
+echo -e "=== LIST MEMBER VLESS ==="
+grep "^###" /etc/xray/config.json | while read line; do
+user=$(echo $line | cut -d' ' -f2)
+exp=$(echo $line | cut -d' ' -f3)
+echo "User: $user | Exp: $exp"
+done
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+vless-menu
+ENDMEMBER
+
+# [6] UBAH LIMIT
+cat > /usr/bin/limit-vless <<'ENDLIMIT'
+#!/bin/bash
+clear
+echo -e "=== UBAH LIMIT VLESS ==="
+read -p "Username : " user
+read -p "Limit IP Baru (0 = Unlimited) : " limit
+read -p "Quota Baru (GB, 0 = Unlimited) : " quota
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; vless-menu; exit 0; fi
+mkdir -p /etc/limit/vless /etc/vless
+echo "$limit" > /etc/limit/vless/$user
+echo "$((quota * 1024 * 1024 * 1024))" > /etc/vless/$user
+echo "Limit $user jadi $limit IP / $quota GB"
+sleep 1
+vless-menu
+ENDLIMIT
+
+# [7] DETAIL AKUN
+cat > /usr/bin/detail-vless <<'ENDDETAIL'
+#!/bin/bash
+clear
+echo -e "=== DETAIL AKUN VLESS ==="
+read -p "Username : " user
+if [ -f /var/www/html/vless-$user.txt ]; then
+cat /var/www/html/vless-$user.txt
+else
+echo "File detail ga ada!"
+grep "^### $user" /etc/xray/config.json
+fi
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+vless-menu
+ENDDETAIL
+
+# [8] TRIAL
+cat > /usr/bin/trial-vless <<'ENDTRIAL'
+#!/bin/bash
+clear
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+user="trial$(tr -dc 0-9 </dev/urandom | head -c 4)"
+uuid=$(cat /proc/sys/kernel/random/uuid)
+exp=$(date -d "1 days" +"%Y-%m-%d")
+sed -i '/#vless$/a\### '"$user $exp"'\
+},{"id": "'""$uuid""'","email": "'""$user""'"}' /etc/xray/config.json
+sed -i '/#vlessgrpc$/a\### '"$user $exp"'\
+},{"id": "'""$uuid""'","email": "'""$user""'"}' /etc/xray/config.json
+link="vless://$uuid@$DOMAIN:443?path=/vless&security=tls&encryption=none&type=ws&host=$DOMAIN&sni=$DOMAIN#$user-WS-TLS"
+systemctl restart xray
+clear
+echo "TRIAL VLESS ACCOUNT"
+echo ""
+echo "Username : $user"
+echo "Domain   : $DOMAIN"
+echo "UUID     : $uuid"
+echo "Link TLS : $link"
+echo "Aktif    : 1 Hari"
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+vless-menu
+ENDTRIAL
+
+# [9] CUSTOM UUID
+cat > /usr/bin/custom-vless <<'ENDCUSTOM'
+#!/bin/bash
+clear
+echo -e "=== CUSTOM UUID VLESS ==="
+read -p "Username : " user
+read -p "UUID Baru : " newuuid
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; vless-menu; exit 0; fi
+olduuid=$(grep -A1 "^### $user" /etc/xray/config.json | grep '"id"' | head -1 | cut -d'"' -f4)
+sed -i "s/$olduuid/$newuuid/g" /etc/xray/config.json
+systemctl restart xray
+echo "UUID $user diganti!"
+echo "UUID Lama : $olduuid"
+echo "UUID Baru : $newuuid"
+sleep 2
+vless-menu
+ENDCUSTOM
+
+chmod +x /usr/bin/del-vless /usr/bin/renew-vless /usr/bin/cek-vless /usr/bin/member-vless /usr/bin/limit-vless /usr/bin/detail-vless /usr/bin/trial-vless /usr/bin/custom-vless
+clear
+echo "BERES! Semua 8 file VLESS kebikin sesuai foto!"
+sleep 1
+vless-menu
