@@ -53,14 +53,13 @@ echo ""
 # MAIN MENU - GARIS KUNING, WARNA PER BLOK KAYA GAMBAR
 echo -e "${BG}${YEL}╭────────────────────────────────────────────────────────╮${NC}"
 echo -e "${BG}${YEL}│ ${YEL}◆ [MAIN MENU]${NC}                                            ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[01] SSH MENU${WHT}      ${YEL}[08] BANDWIDTH${WHT}     ${ORG}[15] RESTART${NC}      ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[02] VMESS MENU${WHT}    ${YEL}[09] INFO PORT${WHT}     ${ORG}[16] DOMAIN & NS${NC}  ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[03] VLESS MENU${WHT}    ${YEL}[10] CEK LOGIN${WHT}     ${ORG}[17] CERT SSL${NC}     ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[04] TROJAN MENU${WHT}   ${YEL}[11] LIST AKUN${WHT}     ${ORG}[18] CLEAR CACHE${NC}  ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[05] SLOWDNS MENU${WHT}  ${YEL}[12] RUNNING LOG${WHT}   ${ORG}[19] BACKUP${NC}        ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[06] OVPN MENU${WHT}     ${YEL}[13] DEL AKUN${WHT}      ${ORG}[20] DROPBEAR${NC}      ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[07] ZIP VPN MENU${WHT}  ${YEL}[14] AUTO REBOOT${WHT}   ${ORG}[21] SPEEDTEST${NC}    ${BG}${YEL}│${NC}"
-echo -e "${BG}${YEL}│ ${CYA}[22] SERVICE MENU${WHT}  ${YEL}[00] ${PNK}EXIT${NC}                                  ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[01] SSH MENU${WHT}      ${YEL}[08] BANDWIDTH${WHT}     ${ORG}[15] DOMAIN & NS${NC}  ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[02] VMESS MENU${WHT}    ${YEL}[09] INFO PORT${WHT}     ${ORG}[16] CERT SSL${NC}     ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[03] VLESS MENU${WHT}    ${YEL}[10] CEK LOGIN${WHT}     ${ORG}[17] CLEAR CACHE${NC}  ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[04] TROJAN MENU${WHT}   ${YEL}[11] LIST AKUN${WHT}     ${ORG}[18] SPEEDTEST${NC}    ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[05] SLOWDNS MENU${WHT}  ${YEL}[12] RUNNING LOG${WHT}   ${ORG}[19] SERVICE MENU${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[06] OVPN MENU${WHT}     ${YEL}[13] DEL AKUN${WHT}      ${ORG}[00] ${PNK}EXIT${NC}         ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${CYA}[07] ZIP VPN MENU${WHT}  ${YEL}[14] AUTO REBOOT${WHT}                            ${BG}${YEL}│${NC}"
 echo -e "${BG}${YEL}╰────────────────────────────────────────────────────────╯${NC}"
 echo ""
 
@@ -69,7 +68,7 @@ echo -e "${BG}${CYA}╭───────────────────
 echo -e "${BG}${CYA}│ ${WHT}Version       : V3.0 KOZEL37${NC}                           ${BG}${CYA}│${NC}"
 printf "${BG}${CYA}│ ${WHT}%-13s : %s${NC}\n" "User" "$USER_AUTO"
 echo -e "${BG}${CYA}│ ${GRN}Script Status : $(date +%Y-%m-%d) (Active)${NC}               ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}Select option [00-22] : ${NC}                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Select option [00-19] : ${NC}                              ${BG}${CYA}│${NC}"
 echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────╯${NC}"
 echo ""
 read -p " Pilih : " opt
@@ -88,14 +87,11 @@ case $opt in
   12) running-log ;;
   13) del-akun ;;
   14) auto-reboot ;;
-  15) restart ;;
-  16) domain-ns ;;
-  17) cert-ssl ;;
-  18) clear-cache ;;
-  19) backup ;;
-  20) dropbear ;;
-  21) speedtest ;;
-  22) service-menu ;;
+  15) domain-ns ;;
+  16) cert-ssl ;;
+  17) clear-cache ;;
+  18) speedtest ;;
+  19) service-menu ;;
   00|0) clear; echo "Thanks - KOZEL37"; exit 0 ;;
   *) echo "Pilihan salah!"; sleep 1; menu ;;
 esac
