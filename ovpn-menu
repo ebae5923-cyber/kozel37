@@ -1,0 +1,28 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; GRN='\e[1;32m'; WHT='\e[1;37m'; PNK='\e[1;35m'; BG='\e[48;5;54m'
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}◆ OVPN MANAGEMENT${NC}                                                  ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${GRN}◆ PILIHAN MENU${NC}                                                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[1] ${CYA}Buat Akun OVPN${NC}                      ${BG}${CYA}${YEL}[6] ${WHT}Ubah Limit${NC}                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[2] ${CYA}Hapus Akun OVPN${NC}                     ${BG}${CYA}${YEL}[7] ${WHT}Detail Akun${NC}                   ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[3] ${CYA}Perpanjang OVPN${NC}                      ${BG}${CYA}${YEL}[8] ${WHT}Trial OVPN${NC}                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[4] ${CYA}Cek User Login${NC}                      ${BG}${CYA}${YEL}[9] ${WHT}Custom Config${NC}                 ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[5] ${CYA}List Member OVPN${NC}                    ${BG}${CYA}${PNK}[x] ${PNK}Kembali ke Menu Utama${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Pilih menu [1-9 atau x] : ${NC}                                         ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+read -p " Pilih : " opt
+case $opt in
+  1) add-ovpn ;; 2) del-ovpn ;; 3) renew-ovpn ;; 4) cek-ovpn ;;
+  5) member-ovpn ;; 6) limit-ovpn ;; 7) detail-ovpn ;; 8) trial-ovpn ;;
+  9) custom-ovpn ;; x|X|0) menu ;; *) echo "Pilihan salah!"; sleep 1; ovpn-menu ;;
+esac
