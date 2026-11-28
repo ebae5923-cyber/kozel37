@@ -1,0 +1,37 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; GRN='\e[1;32m'; WHT='\e[1;37m'; PNK='\e[1;35m'; BG='\e[48;5;54m'
+
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}◆ TROJAN MANAGEMENT${NC}                                                ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${GRN}◆ PILIHAN MENU${NC}                                                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[1] ${CYA}Buat Akun TROJAN${NC}                    ${BG}${CYA}${YEL}[6] ${WHT}Ubah Limit${NC}                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[2] ${CYA}Hapus Akun TROJAN${NC}                   ${BG}${CYA}${YEL}[7] ${WHT}Detail Akun${NC}                   ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[3] ${CYA}Perpanjang TROJAN${NC}                    ${BG}${CYA}${YEL}[8] ${WHT}Trial TROJAN${NC}                   ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[4] ${CYA}Cek User Login${NC}                      ${BG}${CYA}${YEL}[9] ${WHT}Custom UUID${NC}                   ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[5] ${CYA}List Member TROJAN${NC}                  ${BG}${CYA}${PNK}[x] Kembali ke Menu Utama${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Pilih menu [1-9 atau x] : ${NC}                                         ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+read -p " Pilih : " opt
+case $opt in
+  1) add-trojan ;;
+  2) del-trojan ;;
+  3) renew-trojan ;;
+  4) cek-trojan ;;
+  5) member-trojan ;;
+  6) limit-trojan ;;
+  7) detail-trojan ;;
+  8) trial-trojan ;;
+  9) custom-trojan ;;
+  x|X|0) menu ;;
+  *) echo "Pilihan salah!"; sleep 1; trojan-menu ;;
+esac
