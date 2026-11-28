@@ -1,0 +1,160 @@
+#!/bin/bash
+clear
+echo "Lagi bikin semua file SSH..."
+
+# [2] HAPUS
+cat > /usr/bin/del-ssh <<'ENDDEL'
+#!/bin/bash
+clear
+echo -e "=== HAPUS AKUN SSH ==="
+read -p "Username : " user
+if ! id "$user" &>/dev/null; then echo "Username ga ada!"; sleep 1; ssh-menu; exit 0; fi
+userdel -f $user
+rm -f /var/www/html/ssh-$user.txt
+echo "Akun $user berhasil dihapus!"
+sleep 1
+ssh-menu
+ENDDEL
+
+# [3] PERPANJANG
+cat > /usr/bin/renew-ssh <<'ENDRENEW'
+#!/bin/bash
+clear
+echo -e "=== PERPANJANG AKUN SSH ==="
+read -p "Username : " user
+read -p "Tambah Hari : " masaaktif
+if ! id "$user" &>/dev/null; then echo "Username ga ada!"; sleep 1; ssh-menu; exit 0; fi
+exp=$(chage -l $user | grep "Account expires" | awk -F": " '{print $2}')
+new_exp=$(date -d "$exp +$masaaktif days" +%Y-%m-%d)
+chage -E $new_exp $user
+echo "Diperpanjang sampai $new_exp"
+sleep 1
+ssh-menu
+ENDRENEW
+
+# [4] CEK PENGGUNA
+cat > /usr/bin/cek-ssh <<'ENDCEK'
+#!/bin/bash
+clear
+echo -e "=== CEK PENGGUNA SSH ==="
+echo ""
+who | cut -d" " -f1 | sort | uniq
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+ssh-menu
+ENDCEK
+
+# [5] DAFTAR MEMBER
+cat > /usr/bin/member-ssh <<'ENDMEMBER'
+#!/bin/bash
+clear
+echo -e "=== DAFTAR MEMBER SSH ==="
+awk -F: '$3 >= 1000 && $1 != "nobody" {print $1}' /etc/passwd | while read user; do
+exp=$(chage -l $user 2>/dev/null | grep "Account expires" | awk -F": " '{print $2}')
+echo "User: $user | Exp: $exp"
+done
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+ssh-menu
+ENDMEMBER
+
+# [6] UBAH LIMIT
+cat > /usr/bin/limit-ssh <<'ENDLIMIT'
+#!/bin/bash
+clear
+echo -e "=== UBAH LIMIT SSH ==="
+read -p "Username : " user
+read -p "Limit IP Baru (1/2/3) : " limit
+if ! id "$user" &>/dev/null; then echo "Username ga ada!"; sleep 1; ssh-menu; exit 0; fi
+mkdir -p /etc/limit
+echo "$limit" > /etc/limit/$user
+echo "Limit $user jadi $limit IP"
+sleep 1
+ssh-menu
+ENDLIMIT
+
+# [7] KUNCI AKUN
+cat > /usr/bin/lock-ssh <<'ENDLOCK'
+#!/bin/bash
+clear
+echo -e "=== KUNCI AKUN SSH ==="
+read -p "Username : " user
+if ! id "$user" &>/dev/null; then echo "Username ga ada!"; sleep 1; ssh-menu; exit 0; fi
+passwd -l $user
+echo "Akun $user dikunci!"
+sleep 1
+ssh-menu
+ENDLOCK
+
+# [8] BUKA KUNCI
+cat > /usr/bin/unlock-ssh <<'ENDUNLOCK'
+#!/bin/bash
+clear
+echo -e "=== BUKA KUNCI SSH ==="
+read -p "Username : " user
+if ! id "$user" &>/dev/null; then echo "Username ga ada!"; sleep 1; ssh-menu; exit 0; fi
+passwd -u $user
+echo "Akun $user dibuka!"
+sleep 1
+ssh-menu
+ENDUNLOCK
+
+# [9] DETAIL AKUN
+cat > /usr/bin/detail-ssh <<'ENDDETAIL'
+#!/bin/bash
+clear
+echo -e "=== DETAIL AKUN SSH ==="
+read -p "Username : " user
+if ! id "$user" &>/dev/null; then echo "Username ga ada!"; sleep 1; ssh-menu; exit 0; fi
+chage -l $user
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+ssh-menu
+ENDDETAIL
+
+# [10] AUTOKILL
+cat > /usr/bin/autokill-ssh <<'ENDAUTO'
+#!/bin/bash
+clear
+echo -e "=== AUTOKILL SSH ==="
+echo "[1] Hidupkan Autokill"
+echo "[2] Matikan Autokill"
+read -p "Pilih : " pil
+if [ "$pil" = "1" ]; then
+echo "Autokill ON - Max 1 Login"
+mkdir -p /etc/autokill
+echo "1" > /etc/autokill/status
+else
+rm -f /etc/autokill/status
+echo "Autokill OFF"
+fi
+sleep 1
+ssh-menu
+ENDAUTO
+
+# [11] TRIAL
+cat > /usr/bin/trial-ssh <<'ENDTRIAL'
+#!/bin/bash
+clear
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+user="trial$(tr -dc 0-9 </dev/urandom | head -c 4)"
+pass="1"
+useradd -e $(date -d "1 days" +"%Y-%m-%d") -s /bin/false -M $user
+echo -e "$pass\n$pass" | passwd $user &> /dev/null
+clear
+echo "TRIAL SSH OVPN ACCOUNT"
+echo ""
+echo "Username : $user"
+echo "Password : $pass"
+echo "Host     : $DOMAIN"
+echo "Aktif    : 1 Hari"
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+ssh-menu
+ENDTRIAL
+
+chmod +x /usr/bin/del-ssh /usr/bin/renew-ssh /usr/bin/cek-ssh /usr/bin/member-ssh /usr/bin/limit-ssh /usr/bin/lock-ssh /usr/bin/unlock-ssh /usr/bin/detail-ssh /usr/bin/autokill-ssh /usr/bin/trial-ssh
+clear
+echo "BERES! Semua 10 file SSH kebikin sesuai foto!"
+sleep 1
+ssh-menu
