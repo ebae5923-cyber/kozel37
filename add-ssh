@@ -1,0 +1,70 @@
+#!/bin/bash
+clear
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+NS=$(grep SLOWDNS_DOMAIN /etc/slowdns/slowdns.env 2>/dev/null | cut -d'"' -f2)
+PUBKEY=$(cat /etc/slowdns/server.pub 2>/dev/null)
+if [ -z "$NS" ]; then NS="ns.$DOMAIN"; fi
+if [ -z "$PUBKEY" ]; then PUBKEY="Belum Install SlowDNS"; fi
+
+echo -e "=== BUAT AKUN SSH ==="
+read -p "Username : " user
+read -p "Password : " pass
+read -p "Masa Aktif (Hari) : " masaaktif
+
+if id "$user" &>/dev/null; then
+echo "Username udah ada!"
+sleep 1
+ssh-menu
+exit 0
+fi
+
+useradd -e $(date -d "$masaaktif days" +"%Y-%m-%d") -s /bin/false -M $user
+echo -e "$pass\n$pass" | passwd $user &> /dev/null
+
+tgl=$(date -d "0 days" +"%d %b, %Y")
+expe=$(date -d "$masaaktif days" +"%d %b, %Y")
+
+mkdir -p /var/www/html
+cat > /var/www/html/ssh-$user.txt <<END
+SSH OVPN ACCOUNT
+Username         : $user
+Password         : $pass
+Host             : $DOMAIN
+Host Slowdns     : $NS
+Pub Key          : $PUBKEY
+END
+
+clear
+echo "SSH OVPN ACCOUNT"
+echo ""
+echo "Username         : $user"
+echo "Password         : $pass"
+echo "Host             : $DOMAIN"
+echo "Host Slowdns     : $NS"
+echo "Pub Key          : $PUBKEY"
+echo "Port OpenSSH     : 443, 80, 22"
+echo "Port DNS         : 443, 53 ,22"
+echo "Port SSH UDP     : 1-65535"
+echo "Port Dropbear    : 443, 109"
+echo "Port SSH WS      : 80, 8080, 8880, 2082"
+echo "Port SSH SSL WS  : 443, 8443, 2087, 2096"
+echo "Port SSL/TLS     : 400-900"
+echo "Port OVPN WS SSL : 443"
+echo "Port OVPN SSL    : 443"
+echo "Port OVPN TCP    : 443, 1194"
+echo "Port OVPN UDP    : 2200"
+echo "BadVPN UDP       : 7100, 7300, 7300"
+echo "Format Hc        : $DOMAIN:80@$user:$pass"
+echo "Payload WSS      : GET wss://BUG.COM/ HTTP/1.1[crlf]Host: $DOMAIN[crlf]Upgrade: websocket[crlf][crlf]"
+echo ""
+echo "OVPN Download    : https://$DOMAIN:81/"
+echo ""
+echo "Save Link Account: https://$DOMAIN:81/ssh-$user.txt"
+echo ""
+echo "Aktif Selama     : $masaaktif Hari"
+echo "Dibuat Pada      : $tgl"
+echo "Berakhir Pada    : $expe"
+echo ""
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+ssh-menu
