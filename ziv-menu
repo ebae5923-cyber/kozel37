@@ -1,0 +1,28 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; GRN='\e[1;32m'; WHT='\e[1;37m'; PNK='\e[1;35m'; BG='\e[48;5;54m'
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}◆ ZIP VPN MANAGEMENT${NC}                                               ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${GRN}◆ PILIHAN MENU${NC}                                                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[1] ${CYA}Buat Akun ZIP VPN${NC}                   ${BG}${CYA}${YEL}[6] ${WHT}Ubah Limit${NC}                    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[2] ${CYA}Hapus Akun ZIP VPN${NC}                  ${BG}${CYA}${YEL}[7] ${WHT}Detail Akun${NC}                   ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[3] ${CYA}Perpanjang ZIP VPN${NC}                   ${BG}${CYA}${YEL}[8] ${WHT}Trial ZIP VPN${NC}                 ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[4] ${CYA}Cek User Login${NC}                      ${BG}${CYA}${YEL}[9] ${WHT}Custom UUID${NC}                   ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[5] ${CYA}List Member ZIP VPN${NC}                 ${BG}${CYA}${PNK}[x] ${PNK}Kembali ke Menu Utama${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Pilih menu [1-9 atau x] : ${NC}                                         ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+read -p " Pilih : " opt
+case $opt in
+  1) add-zip ;; 2) del-zip ;; 3) renew-zip ;; 4) cek-zip ;;
+  5) member-zip ;; 6) limit-zip ;; 7) detail-zip ;; 8) trial-zip ;;
+  9) custom-zip ;; x|X|0) menu ;; *) echo "Pilihan salah!"; sleep 1; zip-menu ;;
+esac
