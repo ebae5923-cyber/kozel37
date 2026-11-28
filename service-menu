@@ -1,0 +1,44 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; WHT='\e[1;37m'; PNK='\e[1;35m'; BG='\e[48;5;54m'
+
+echo -e "${BG}${YEL}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${YEL}│ ${YEL}◆ MENU PENGATURAN SISTEM & FITUR${NC}                                ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ────────────────────────────────────────────────────────────── ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[1] ${CYA}Periksa Sistem Berjalan${NC}          ${BG}${YEL}[9] ${WHT}Perbarui Dropbear${NC}        ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[2] ${CYA}Periksa Penggunaan BW${NC}            ${BG}${YEL}[10] ${WHT}Perbarui Versi X-ray${NC}      ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[3] ${CYA}Cadangan Otomatis Server${NC}         ${BG}${YEL}[11] ${WHT}Gotop (Monitor Sistem)${NC}   ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[4] ${CYA}Cadangkan/Pulihkan Server${NC}        ${BG}${YEL}[12] ${WHT}Pengaturan Mulai Ulang Otomatis${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[5] ${CYA}Informasi Port${NC}                   ${BG}${YEL}[13] ${WHT}Uninstall Panel VPN${NC}     ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[6] ${CYA}Mulai Ulang Semua Layanan${NC}        ${BG}${YEL}[14] ${WHT}Mulai Ulang Server${NC}      ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[7] ${CYA}Ubah Domain Server${NC}              ${BG}${YEL}[15] ${WHT}Kelola Hostname Bertingkat${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${YEL}[8] ${CYA}Ubah Banner Server${NC}                                            ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│${NC}                                                              ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${PNK}              [x] Keluar dari Menu Sistem & Fitur${NC}              ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│${NC}                                                              ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Pilih menu [1-15] atau ketik 'x' untuk keluar: ${NC}                 ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+read -p " Pilih : " opt
+case $opt in
+  1) cek-sistem ;;
+  2) bandwidth ;;
+  3) auto-backup ;;
+  4) backup ;;
+  5) info-port ;;
+  6) restart ;;
+  7) change-domain ;;
+  8) change-banner ;;
+  9) update-dropbear ;;
+  10) update-xray ;;
+  11) gotop ;;
+  12) auto-reboot ;;
+  13) uninstall ;;
+  14) reboot ;;
+  15) add-host ;;
+  x|X|0) menu ;;
+  *) echo "Pilihan salah!"; sleep 1; service-menu ;;
+esac
