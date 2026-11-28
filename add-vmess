@@ -1,0 +1,144 @@
+#!/bin/bash
+clear
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+NS=$(grep SLOWDNS_DOMAIN /etc/slowdns/slowdns.env 2>/dev/null | cut -d'"' -f2)
+PUBKEY=$(cat /etc/slowdns/server.pub 2>/dev/null)
+if [ -z "$NS" ]; then NS="ns.$DOMAIN"; fi
+if [ -z "$PUBKEY" ]; then PUBKEY="Belum Install SlowDNS"; fi
+
+echo -e "=== BUAT AKUN VMESS ==="
+read -p "Username : " user
+read -p "Masa Aktif (Hari) : " masaaktif
+read -p "User Quota (GB, 0 = Unlimited) : " quota
+read -p "User IP Limit (0 = Unlimited) : " iplimit
+
+if grep -q "\"$user\"" /etc/xray/config.json; then
+echo "Username udah ada!"
+sleep 1
+vmess-menu
+exit 0
+fi
+
+uuid=$(cat /proc/sys/kernel/random/uuid)
+exp=$(date -d "$masaaktif days" +"%Y-%m-%d")
+tgl=$(date -d "0 days" +"%d %b, %Y")
+expe=$(date -d "$masaaktif days" +"%d %b, %Y")
+
+# Tambah ke config.json
+sed -i '/#vmess$/a\### '"$user $exp"'\
+},{"id": "'""$uuid""'","alterId": 0,"email": "'""$user""'"}' /etc/xray/config.json
+sed -i '/#vmessgrpc$/a\### '"$user $exp"'\
+},{"id": "'""$uuid""'","alterId": 0,"email": "'""$user""'"}' /etc/xray/config.json
+
+# Simpan Quota & IP Limit
+if [ "$quota" != "0" ] && [ "$quota" != "" ]; then
+  mkdir -p /etc/vmess
+  echo "$((quota * 1024 * 1024 * 1024))" > /etc/vmess/$user
+fi
+if [ "$iplimit" != "0" ] && [ "$iplimit" != "" ]; then
+  mkdir -p /etc/limit/vmess
+  echo "$iplimit" > /etc/limit/vmess/$user
+fi
+
+# Buat 3 Link - PERSIS KAYAK CONTOH
+asu_tls=$(cat <<EOF
+{
+  "v": "2",
+  "ps": "$user-WS-TLS",
+  "add": "$DOMAIN",
+  "port": "443",
+  "id": "$uuid",
+  "aid": "0",
+  "scy": "auto",
+  "net": "ws",
+  "type": "none",
+  "host": "$DOMAIN",
+  "path": "/vmess",
+  "tls": "tls",
+  "sni": "$DOMAIN"
+}
+EOF
+)
+asu_ntls=$(cat <<EOF
+{
+  "v": "2",
+  "ps": "$user-WS-NTLS",
+  "add": "$DOMAIN",
+  "port": "80",
+  "id": "$uuid",
+  "aid": "0",
+  "scy": "auto",
+  "net": "ws",
+  "type": "none",
+  "host": "$DOMAIN",
+  "path": "/vmess",
+  "tls": "",
+  "sni": ""
+}
+EOF
+)
+asu_grpc=$(cat <<EOF
+{
+  "v": "2",
+  "ps": "$user-gRPC",
+  "add": "$DOMAIN",
+  "port": "443",
+  "id": "$uuid",
+  "aid": "0",
+  "scy": "auto",
+  "net": "grpc",
+  "type": "gun",
+  "host": "$DOMAIN",
+  "path": "vmess-grpc",
+  "tls": "tls",
+  "sni": "$DOMAIN"
+}
+EOF
+)
+vmesslink="vmess://$(echo $asu_tls | base64 -w 0)"
+vmesslink1="vmess://$(echo $asu_ntls | base64 -w 0)"
+vmesslink2="vmess://$(echo $asu_grpc | base64 -w 0)"
+
+systemctl restart xray
+
+mkdir -p /var/www/html
+cat > /var/www/html/vmess-$user.txt <<END
+◇━━━━━━━━━━━━━━━━━◇
+ Xray/Vmess Account
+◇━━━━━━━━━━━━━━━━━◇
+Remarks          : $user
+Domain           : $DOMAIN
+User Quota       : $quota GB
+User Ip          : $iplimit IP
+Port TLS         : 443, 8443, 2087, 2096
+Port none TLS    : 80, 8080, 8880, 2082
+id               : $uuid
+Xray Dns         : $NS
+Pubkey           : $PUBKEY
+alterId          : 0
+Security         : auto
+Network          : ws
+Path             : /vmess
+Dynamic          : -
+ServiceName      : vmess-grpc
+◇━━━━━━━━━━━━━━━━━◇
+Link TLS         : $vmesslink
+◇━━━━━━━━━━━━━━━━━◇
+Link none TLS    : $vmesslink1
+◇━━━━━━━━━━━━━━━━━◇
+Link GRPC        : $vmesslink2
+◇━━━━━━━━━━━━━━━━━◇
+Format OpenClash : https://$DOMAIN:81/vmess-$user.txt
+◇━━━━━━━━━━━━━━━━━◇
+Aktif Selama     : $masaaktif Hari
+Dibuat Pada      : $tgl
+Berakhir Pada    : $expe
+◇━━━━━━━━━━━━━━━━━◇
+END
+
+clear
+cat /var/www/html/vmess-$user.txt
+echo ""
+echo "Press any key to back on menu"
+read -n 1 -s -r
+vmess-menu
