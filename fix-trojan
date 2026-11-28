@@ -1,0 +1,152 @@
+#!/bin/bash
+clear
+echo "Lagi bikin semua file TROJAN..."
+
+# [2] HAPUS
+cat > /usr/bin/del-trojan <<'ENDDEL'
+#!/bin/bash
+clear
+echo -e "=== HAPUS AKUN TROJAN ==="
+read -p "Username : " user
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; trojan-menu; exit 0; fi
+exp=$(grep -w "^### $user" /etc/xray/config.json | cut -d' ' -f3)
+sed -i "/^### $user $exp/,/^},{/d" /etc/xray/config.json
+sed -i "/^### $user $exp/,/^},{/d" /etc/xray/config.json
+rm -f /etc/trojan/$user /etc/limit/trojan/$user /var/www/html/trojan-$user.txt
+systemctl restart xray
+echo "Akun $user berhasil dihapus!"
+sleep 1
+trojan-menu
+ENDDEL
+
+# [3] PERPANJANG
+cat > /usr/bin/renew-trojan <<'ENDRENEW'
+#!/bin/bash
+clear
+echo -e "=== PERPANJANG TROJAN ==="
+read -p "Username : " user
+read -p "Tambah Hari : " masaaktif
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; trojan-menu; exit 0; fi
+exp=$(grep -w "^### $user" /etc/xray/config.json | cut -d' ' -f3)
+new_exp=$(date -d "$exp +$masaaktif days" +%Y-%m-%d)
+sed -i "s/^### $user $exp/### $user $new_exp/g" /etc/xray/config.json
+systemctl restart xray
+echo "Diperpanjang sampai $new_exp"
+sleep 1
+trojan-menu
+ENDRENEW
+
+# [4] CEK USER LOGIN
+cat > /usr/bin/cek-trojan <<'ENDCEK'
+#!/bin/bash
+clear
+echo -e "=== CEK USER LOGIN TROJAN ==="
+echo ""
+cat /var/log/xray/access.log 2>/dev/null | grep -w "email" | cut -d' ' -f3 | sort | uniq
+echo ""
+echo "User di config:"
+grep "^###" /etc/xray/config.json | cut -d' ' -f2
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+trojan-menu
+ENDCEK
+
+# [5] LIST MEMBER
+cat > /usr/bin/member-trojan <<'ENDMEMBER'
+#!/bin/bash
+clear
+echo -e "=== LIST MEMBER TROJAN ==="
+grep "^###" /etc/xray/config.json | while read line; do
+user=$(echo $line | cut -d' ' -f2)
+exp=$(echo $line | cut -d' ' -f3)
+echo "User: $user | Exp: $exp"
+done
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+trojan-menu
+ENDMEMBER
+
+# [6] UBAH LIMIT
+cat > /usr/bin/limit-trojan <<'ENDLIMIT'
+#!/bin/bash
+clear
+echo -e "=== UBAH LIMIT TROJAN ==="
+read -p "Username : " user
+read -p "Limit IP Baru (0 = Unlimited) : " limit
+read -p "Quota Baru (GB, 0 = Unlimited) : " quota
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; trojan-menu; exit 0; fi
+mkdir -p /etc/limit/trojan /etc/trojan
+echo "$limit" > /etc/limit/trojan/$user
+echo "$((quota * 1024 * 1024 * 1024))" > /etc/trojan/$user
+echo "Limit $user jadi $limit IP / $quota GB"
+sleep 1
+trojan-menu
+ENDLIMIT
+
+# [7] DETAIL AKUN
+cat > /usr/bin/detail-trojan <<'ENDDETAIL'
+#!/bin/bash
+clear
+echo -e "=== DETAIL AKUN TROJAN ==="
+read -p "Username : " user
+if [ -f /var/www/html/trojan-$user.txt ]; then
+cat /var/www/html/trojan-$user.txt
+else
+echo "File detail ga ada!"
+grep "^### $user" /etc/xray/config.json
+fi
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+trojan-menu
+ENDDETAIL
+
+# [8] TRIAL
+cat > /usr/bin/trial-trojan <<'ENDTRIAL'
+#!/bin/bash
+clear
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+user="trial$(tr -dc 0-9 </dev/urandom | head -c 4)"
+uuid=$(cat /proc/sys/kernel/random/uuid)
+exp=$(date -d "1 days" +"%Y-%m-%d")
+sed -i '/#trojanws$/a\### '"$user $exp"'\
+},{"password": "'""$uuid""'","email": "'""$user""'"}' /etc/xray/config.json
+sed -i '/#trojangrpc$/a\### '"$user $exp"'\
+},{"password": "'""$uuid""'","email": "'""$user""'"}' /etc/xray/config.json
+link="trojan://$uuid@$DOMAIN:443?path=/trojan-ws&security=tls&host=$DOMAIN&type=ws&sni=$DOMAIN#$user-TLS"
+systemctl restart xray
+clear
+echo "TRIAL TROJAN ACCOUNT"
+echo ""
+echo "Username : $user"
+echo "Domain   : $DOMAIN"
+echo "Password : $uuid"
+echo "Link TLS : $link"
+echo "Aktif    : 1 Hari"
+echo ""
+read -n 1 -s -r -p "Press any key to back on menu"
+trojan-menu
+ENDTRIAL
+
+# [9] CUSTOM UUID
+cat > /usr/bin/custom-trojan <<'ENDCUSTOM'
+#!/bin/bash
+clear
+echo -e "=== CUSTOM UUID TROJAN ==="
+read -p "Username : " user
+read -p "UUID Baru / Password Baru : " newuuid
+if ! grep -q "\"$user\"" /etc/xray/config.json; then echo "Username ga ada!"; sleep 1; trojan-menu; exit 0; fi
+olduuid=$(grep -A1 "^### $user" /etc/xray/config.json | grep '"password"' | head -1 | cut -d'"' -f4)
+sed -i "s/$olduuid/$newuuid/g" /etc/xray/config.json
+systemctl restart xray
+echo "Password $user diganti!"
+echo "Password Lama : $olduuid"
+echo "Password Baru : $newuuid"
+sleep 2
+trojan-menu
+ENDCUSTOM
+
+chmod +x /usr/bin/del-trojan /usr/bin/renew-trojan /usr/bin/cek-trojan /usr/bin/member-trojan /usr/bin/limit-trojan /usr/bin/detail-trojan /usr/bin/trial-trojan /usr/bin/custom-trojan
+clear
+echo "BERES! Semua 8 file TROJAN kebikin sesuai foto!"
+sleep 1
+trojan-menu
