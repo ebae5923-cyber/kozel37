@@ -1,41 +1,40 @@
 #!/bin/bash
 clear
-BG='\e[48;5;54m'; CYA='\e[1;36m'; YEL='\e[1;33m'; GRN='\e[1;32m'; WHT='\e[1;37m'; PNK='\e[1;35m'; ORG='\e[1;33m'; NC='\e[0m'
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; GRN='\e[1;32m'; WHT='\e[1;37m'; PNK='\e[1;35m'; BG='\e[48;5;54m'
+
 echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
-echo -e "${BG}${CYA}│ ${YEL}◆ SETTING MENU${NC}                                                     ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}◆ MANAJEMEN SSH / OPENVPN${NC}                                          ${BG}${CYA}│${NC}"
 echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
 echo -e "${BG}${CYA}│ ${GRN}◆ PILIHAN MENU${NC}                                                    ${BG}${CYA}│${NC}"
 echo -e "${BG}${CYA}│ ────────────────────────────────────────────────────────────── ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[08] ${CYA}BANDWIDTH${NC}                       ${BG}${CYA}${YEL}[15] ${WHT}RESTART${NC}                    ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[09] ${CYA}INFO PORT${NC}                      ${BG}${CYA}${YEL}[16] ${WHT}DOMAIN & NS${NC}                 ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[10] ${CYA}CEK LOGIN${NC}                      ${BG}${CYA}${YEL}[17] ${WHT}CERT SSL${NC}                   ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[11] ${CYA}LIST AKUN${NC}                      ${BG}${CYA}${YEL}[18] ${WHT}CLEAR CACHE${NC}                ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[12] ${CYA}RUNNING LOG${NC}                    ${BG}${CYA}${YEL}[19] ${WHT}BACKUP${NC}                     ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[13] ${CYA}DEL AKUN${NC}                       ${BG}${CYA}${YEL}[20] ${WHT}DROPBEAR${NC}                   ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[14] ${CYA}AUTO REBOOT${NC}                    ${BG}${CYA}${YEL}[21] ${WHT}SPEEDTEST${NC}                  ${BG}${CYA}│${NC}"
-echo -e "${BG}${CYA}│ ${YEL}[22] ${ORG}SERVICE MENU${NC}                   ${BG}${CYA}${PNK}[00] ${PNK}EXIT / KEMBALI${NC}             ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[1] ${CYA}Buat Akun SSH/OpenVPN${NC}              ${BG}${CYA}${YEL}[7] ${WHT}Kunci Akun SSH/OpenVPN${NC}      ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[2] ${CYA}Hapus Akun SSH/OpenVPN${NC}             ${BG}${CYA}${YEL}[8] ${WHT}Buka Kunci SSH/OpenVPN${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[3] ${CYA}Perpanjang SSH/OpenVPN${NC}             ${BG}${CYA}${YEL}[9] ${WHT}Detail Akun SSH/OpenVPN${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[4] ${CYA}Cek Pengguna SSH/OpenVPN${NC}          ${BG}${CYA}${YEL}[10] ${WHT}Autokill SSH/OpenVPN${NC}      ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[5] ${CYA}Daftar Member SSH/OpenVPN${NC}         ${BG}${CYA}${YEL}[11] ${WHT}Akun Trial SSH/OpenVPN${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}[6] ${CYA}Ubah Limit SSH/OpenVPN${NC}             ${BG}${CYA}${PNK}[x] Kembali ke Menu Utama${NC}    ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│${NC}                                                              ${BG}${CYA}│${NC}"
 echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
 echo ""
 echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
-echo -e "${BG}${CYA}│ ${YEL}Pilih menu [08-22 atau 00] : ${NC}                                     ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${YEL}Pilih menu [1-11 atau x] : ${NC}                                         ${BG}${CYA}│${NC}"
 echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
-read -p " " opt
+echo ""
+read -p " Pilih : " opt
 case $opt in
-  08|8) vnstat ;;
-  09|9) cat /etc/xray/config.json ;;
-  10) cat /var/log/auth.log | tail -20 ;;
-  11) cat /etc/passwd ;;
-  12) journalctl -u xray -f ;;
-  13) del-user ;;
-  14) echo "Auto Reboot ON" ;;
-  15) restart-service ;;
-  16) add-domain ;;
-  17) cert-ssl ;;
-  18) rm -rf /var/log/*; echo "Cache Bersih!" ;;
-  19) backup ;;
-  20) systemctl restart dropbear ;;
-  21) speedtest ;;
-  22) service-menu ;;
-  00|0) menu ;;
-  *) menu ;;
+  1) add-ssh ;;
+  2) del-ssh ;;
+  3) renew-ssh ;;
+  4) cek-ssh ;;
+  5) member-ssh ;;
+  6) limit-ssh ;;
+  7) lock-ssh ;;
+  8) unlock-ssh ;;
+  9) detail-ssh ;;
+  10) autokill-ssh ;;
+  11) trial-ssh ;;
+  x|X|0) menu ;;
+  *) echo "Pilihan salah!"; sleep 1; ssh-menu ;;
 esac
