@@ -1,0 +1,6 @@
+#!/bin/bash
+clear
+echo "===== RUNNING LOG - XRAY ====="
+echo "Tekan CTRL+C untuk keluar"
+journalctl -u xray -f -n 50
+menu
