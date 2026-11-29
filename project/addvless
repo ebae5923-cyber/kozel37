@@ -15,7 +15,7 @@ read -p "User IP Limit (0 = Unlimited) : " iplimit
 if grep -q "\"$user\"" /etc/xray/config.json; then
 echo "Username udah ada!"
 sleep 1
-menuvless
+vless-menu
 exit 0
 fi
 
