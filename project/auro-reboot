@@ -1,0 +1,80 @@
+#!/bin/bash
+# Auto Reboot - dipanggil dari service-menu [12]
+# kozel37/project/auto-reboot
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                            AUTO REBOOT                              ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "Status saat ini :"
+echo "---------------------------------------------------"
+crontab -l 2>/dev/null | grep -i "reboot" || echo "(auto-reboot belum aktif)"
+echo "---------------------------------------------------"
+echo ""
+echo "1) Aktifkan Auto Reboot Setiap Hari Jam 04:00"
+echo "2) Aktifkan Auto Reboot Setiap Hari Jam 05:00"
+echo "3) Aktifkan Auto Reboot Setiap Minggu (Senin 04:00)"
+echo "4) Atur Jam Sendiri"
+echo "5) Matikan Auto Reboot"
+echo "0) Kembali"
+echo ""
+read -p " Pilih : " opt
+
+set_reboot() {
+  # $1 = jadwal cron, $2 = keterangan
+  CRON="$1"
+  # Hapus jadwal reboot lama dulu
+  crontab -l 2>/dev/null | grep -v "shutdown -r now" | grep -v "/sbin/reboot" > /tmp/cron-baru 2>/dev/null
+  echo "$CRON /sbin/shutdown -r now" >> /tmp/cron-baru
+  crontab /tmp/cron-baru
+  rm -f /tmp/cron-baru
+  echo ""
+  echo "Auto Reboot diaktifkan!"
+  echo "Jadwal : $2"
+  echo "Cron  : $CRON"
+}
+
+case $opt in
+  1) set_reboot "0 4 * * *" "Setiap hari jam 04:00" ;;
+  2) set_reboot "0 5 * * *" "Setiap hari jam 05:00" ;;
+  3) set_reboot "0 4 * * 1" "Setiap Senin jam 04:00" ;;
+  4)
+    echo ""
+    read -p "Masukkan jam (0-23) : " JAM
+    read -p "Masukkan menit (0-59) : " MENIT
+    if [[ "$JAM" =~ ^[0-9]+$ ]] && [[ "$MENIT" =~ ^[0-9]+$ ]] && [ "$JAM" -ge 0 ] && [ "$JAM" -le 23 ] && [ "$MENIT" -ge 0 ] && [ "$MENIT" -le 59 ]; then
+      set_reboot "$MENIT $JAM * * *" "Setiap hari jam $JAM:$MENIT"
+    else
+      echo "Jam / menit tidak valid!"
+      sleep 1
+      auto-reboot
+      exit 0
+    fi
+    ;;
+  5)
+    crontab -l 2>/dev/null | grep -v "shutdown -r now" | grep -v "/sbin/reboot" > /tmp/cron-baru 2>/dev/null
+    crontab /tmp/cron-baru
+    rm -f /tmp/cron-baru
+    echo ""
+    echo "Auto Reboot dimatikan!"
+    ;;
+  0|x|X)
+    service-menu
+    exit 0
+    ;;
+  *)
+    echo "Pilihan salah!"
+    sleep 1
+    auto-reboot
+    exit 0
+    ;;
+esac
+
+echo ""
+echo "Jadwal Reboot yang aktif sekarang :"
+crontab -l 2>/dev/null | grep -i "reboot" || echo "(tidak ada)"
+echo ""
+read -n1 -s -r -p "Tekan tombol untuk kembali ke service-menu"
+service-menu
