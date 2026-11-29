@@ -1,0 +1,62 @@
+#!/bin/bash
+# Uninstall - dipanggil dari service-menu [13]
+# kozel37/project/uninstall
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                              UNINSTALL                              ║"
+echo "╠═══════════════════════════════════════════════════════════════════════╣"
+echo "║  PERINGATAN: Ini akan menghapus semua script & layanan!              ║"
+echo "║  Backup dulu sebelum uninstall kalau masih ada data penting!         ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+echo "Yang akan dihapus:"
+echo " - Xray (VMess, VLess, Trojan)"
+echo " - Nginx, Haproxy, WS, SlowDNS, OpenVPN"
+echo " - Script di /usr/bin (menu, features, service-menu, dll)"
+echo " - Config di /etc/xray, /etc/nginx, /etc/haproxy"
+echo ""
+echo "1) Uninstall Semua (Bersih Total)"
+echo "2) Uninstall Xray Saja"
+echo "3) Hapus Script Saja (Layanan tetap jalan)"
+echo "0) Batal / Kembali"
+echo ""
+read -p " Pilih : " opt
+
+if [ "$opt" = "0" ] || [ "$opt" = "x" ] || [ "$opt" = "X" ]; then
+  service-menu
+  exit 0
+fi
+
+echo ""
+read -p "Ketik YAKIN untuk lanjut : " confirm
+if [ "$confirm" != "YAKIN" ]; then
+  echo "Dibatalkan, harus ketik YAKIN."
+  sleep 1
+  service-menu
+  exit 0
+fi
+
+uninstall_xray() {
+  echo "[1/3] Stop Xray..."
+  systemctl stop vmess@config vless@config trojan@config xray 2>/dev/null
+  systemctl disable vmess@config vless@config trojan@config xray 2>/dev/null
+  echo "[2/3] Hapus binary & config Xray..."
+  rm -rf /usr/local/bin/xray /etc/xray /usr/local/etc/xray 2>/dev/null
+  echo "[3/3] Selesai hapus Xray!"
+}
+
+uninstall_all() {
+  echo "Stop semua layanan..."
+  systemctl stop vmess@config vless@config trojan@config xray nginx haproxy ws slowdns client-slowdns server-slowdns openvpn openvpn-server@server 2>/dev/null
+  systemctl disable vmess@config vless@config trojan@config xray nginx haproxy ws slowdns 2>/dev/null
+
+  echo "Hapus layanan & config..."
+  apt remove -y --purge nginx haproxy openvpn slowdns 2>/dev/null
+  rm -rf /usr/local/bin/xray /etc/xray /etc/nginx /etc/haproxy /etc/slowdns /etc/openvpn 2>/dev/null
+
+  echo "Hapus cron auto-backup & auto-reboot..."
+  crontab -l 2>/dev/null | grep -v "auto-backup" | grep -v "shutdown -r" | grep -v "/sbin/reboot" | crontab - 2>/dev/null
+
+  echo "Hapus script..."
+  rm -f /usr/bin/menu /usr/bin/features /usr/bin/service
