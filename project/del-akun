@@ -1,0 +1,20 @@
+#!/bin/bash
+clear
+echo "===== HAPUS AKUN ====="
+echo "1) Hapus SSH"
+echo "2) Hapus VMESS / VLESS / TROJAN (edit config.json)"
+echo "0) Kembali"
+read -p " Pilih: " p
+case $p in
+1)
+  read -p " Username SSH yang mau dihapus: " user
+  userdel -f $user 2>/dev/null
+  echo "Akun $user dihapus"
+  ;;
+2)
+  echo "Buka /etc/xray/config.json, hapus blok ### USER yang mau dihapus, lalu restart xray"
+  echo "systemctl restart xray"
+  ;;
+esac
+read -n 1 -s -r -p "Tekan tombol untuk kembali"
+menu
