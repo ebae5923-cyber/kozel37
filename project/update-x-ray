@@ -1,0 +1,74 @@
+#!/bin/bash
+# Update Xray - dipanggil dari service-menu [10]
+# kozel37/project/update-xray
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                             UPDATE XRAY                             ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+OLD_VER=$(/usr/local/bin/xray version 2>/dev/null | head -n 1)
+echo "Versi lama : $OLD_VER"
+echo ""
+
+echo "Mengambil versi terbaru dari XTLS/Xray-core..."
+LATEST=$(curl -s https://api.github.com/repos/XTLS/Xray-core/releases/latest | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
+
+if [ -z "$LATEST" ]; then
+  echo "Gagal mengambil versi terbaru! Cek koneksi internet."
+  sleep 2
+  service-menu
+  exit 0
+fi
+
+echo "Versi terbaru : v$LATEST"
+echo ""
+read -p "Lanjutkan update ke v$LATEST ? (y/n) : " ans
+if [[ ! $ans =~ ^[Yy]$ ]]; then
+  echo "Dibatalkan."
+  sleep 1
+  service-menu
+  exit 0
+fi
+
+echo ""
+echo "Backup Xray lama..."
+cp /usr/local/bin/xray /usr/local/bin/xray.bak 2>/dev/null
+cp /usr/local/bin/xray /root/xray.bak 2>/dev/null
+
+echo "Stop Xray..."
+systemctl stop vmess@config vless@config trojan@config 2>/dev/null
+systemctl stop xray 2>/dev/null
+
+echo "Download Xray v$LATEST..."
+cd /tmp || cd /root
+rm -rf Xray-linux-64.zip xray
+wget -q -O Xray-linux-64.zip "https://github.com/XTLS/Xray-core/releases/download/v$LATEST/Xray-linux-64.zip"
+if [ ! -f Xray-linux-64.zip ]; then
+  echo "Download gagal!"
+  systemctl start vmess@config vless@config trojan@config 2>/dev/null
+  sleep 2
+  service-menu
+  exit 0
+fi
+
+echo "Install Xray baru..."
+unzip -o Xray-linux-64.zip -d /tmp/xray-new >/dev/null 2>&1
+cp /tmp/xray-new/xray /usr/local/bin/xray
+chmod +x /usr/local/bin/xray
+rm -rf /tmp/xray-new /tmp/Xray-linux-64.zip
+
+echo "Start Xray..."
+systemctl start vmess@config vless@config trojan@config 2>/dev/null
+systemctl start xray 2>/dev/null
+
+echo ""
+NEW_VER=$(/usr/local/bin/xray version 2>/dev/null | head -n 1)
+echo "Versi lama : $OLD_VER"
+echo "Versi baru : $NEW_VER"
+echo ""
+echo "Update Xray selesai!"
+echo ""
+read -n1 -s -r -p "Tekan tombol untuk kembali ke service-menu"
+service-menu
