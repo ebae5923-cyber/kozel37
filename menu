@@ -82,7 +82,7 @@ case $opt in
   07|7) zip-menu ;;
   08|8) bandwidth ;;
   09|9) info-port ;;
-  10) cek-login ;;
+  10) cek-sistem ;;
   11) list-akun ;;
   12) running-log ;;
   13) del-akun ;;
