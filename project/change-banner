@@ -1,0 +1,89 @@
+#!/bin/bash
+# Ganti Banner SSH - dipanggil dari service-menu [8]
+# kozel37/project/change-banner
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                            GANTI BANNER                             ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "Banner saat ini :"
+echo "---------------------------------------------------"
+cat /etc/banner 2>/dev/null || cat /etc/issue.net 2>/dev/null || echo "(belum ada banner)"
+echo "---------------------------------------------------"
+echo ""
+echo "1) Ganti Banner (teks biasa)"
+echo "2) Ganti Banner (dari file / ASCII art)"
+echo "3) Hapus Banner"
+echo "0) Kembali"
+echo ""
+read -p " Pilih : " opt
+
+case $opt in
+  1)
+    echo ""
+    echo "Ketik banner baru, ketik END di baris terakhir untuk selesai:"
+    echo "Contoh:"
+    echo "  ==================================="
+    echo "  Selamat Datang di Server Kozel37"
+    echo "  Dilarang Login Ilegal!"
+    echo "  ==================================="
+    echo ""
+    echo "Masukkan banner baru (akhiri dengan END):"
+    > /tmp/banner-baru
+    while IFS= read -r line; do
+      [ "$line" = "END" ] && break
+      echo "$line" >> /tmp/banner-baru
+    done
+    cp /tmp/banner-baru /etc/banner
+    cp /tmp/banner-baru /etc/issue.net
+    echo "Banner berhasil diganti!"
+    ;;
+  2)
+    echo ""
+    read -p "Masukkan path file banner (misal /root/banner.txt) : " path
+    if [ -f "$path" ]; then
+      cp "$path" /etc/banner
+      cp "$path" /etc/issue.net
+      echo "Banner dari $path berhasil dipasang!"
+    else
+      echo "File $path tidak ditemukan!"
+      sleep 1
+      change-banner
+      exit 0
+    fi
+    ;;
+  3)
+    echo "" > /etc/banner
+    echo "" > /etc/issue.net
+    echo "Banner berhasil dihapus!"
+    ;;
+  0|x|X)
+    service-menu
+    exit 0
+    ;;
+  *)
+    echo "Pilihan salah!"
+    sleep 1
+    change-banner
+    exit 0
+    ;;
+esac
+
+echo ""
+echo "Aktifkan Banner di SSH & Dropbear..."
+grep -q "^Banner" /etc/ssh/sshd_config 2>/dev/null && sed -i 's/^Banner.*/Banner \/etc\/banner/' /etc/ssh/sshd_config || echo "Banner /etc/banner" >> /etc/ssh/sshd_config
+grep -q "^Banner" /etc/dropbear/dropbear.conf 2>/dev/null || echo "" >> /etc/dropbear/dropbear.conf
+
+systemctl restart ssh 2>/dev/null; /etc/init.d/ssh restart 2>/dev/null
+/etc/init.d/dropbear restart 2>/dev/null; systemctl restart dropbear 2>/dev/null
+
+echo ""
+echo "Banner baru:"
+echo "---------------------------------------------------"
+cat /etc/banner
+echo "---------------------------------------------------"
+echo ""
+read -n1 -s -r -p "Tekan tombol untuk kembali ke service-menu"
+service-menu
