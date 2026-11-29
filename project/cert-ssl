@@ -1,0 +1,13 @@
+#!/bin/bash
+clear
+DOM=$(cat /etc/xray/domain 2>/dev/null)
+echo "===== PERBARUI CERT SSL ====="
+echo "Domain: $DOM"
+echo "Memperbarui SSL..."
+/root/.acme.sh/acme.sh --upgrade --auto-upgrade >/dev/null 2>&1
+/root/.acme.sh/acme.sh --issue -d $DOM --standalone -k ec-256 >/dev/null 2>&1
+/root/.acme.sh/acme.sh --installcert -d $DOM --fullchainpath /etc/xray/xray.crt --keypath /etc/xray/xray.key --ecc >/dev/null 2>&1
+systemctl restart xray nginx haproxy 2>/dev/null
+echo "SSL Berhasil diperbarui!"
+read -n 1 -s -r -p "Tekan tombol untuk kembali"
+menu
