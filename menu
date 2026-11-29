@@ -87,7 +87,7 @@ case $opt in
   12) running-log ;;
   13) del-akun ;;
   14) auto-reboot ;;
-  15) domain-ns ;;
+  15) change-ns ;;
   16) cert-ssl ;;
   17) clear-cache ;;
   18) speedtest ;;
