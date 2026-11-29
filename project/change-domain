@@ -1,0 +1,68 @@
+#!/bin/bash
+# Ganti Domain - dipanggil dari service-menu [7] / features
+# kozel37/project/change-domain
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                            GANTI DOMAIN                             ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+OLD_DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+echo "Domain lama : $OLD_DOMAIN"
+echo ""
+read -p "Masukkan Domain Baru : " NEW_DOMAIN
+
+if [ -z "$NEW_DOMAIN" ]; then
+  echo "Domain tidak boleh kosong!"
+  sleep 1
+  change-domain
+  exit 0
+fi
+
+if [ "$NEW_DOMAIN" = "$OLD_DOMAIN" ]; then
+  echo "Domain sama dengan yang lama, dibatalkan."
+  sleep 1
+  service-menu
+  exit 0
+fi
+
+echo ""
+echo "Mengganti $OLD_DOMAIN -> $NEW_DOMAIN ..."
+echo ""
+
+# 1. Simpan domain baru
+echo "$NEW_DOMAIN" > /etc/xray/domain
+echo "$NEW_DOMAIN" > /etc/domain 2>/dev/null
+echo "$NEW_DOMAIN" > /root/domain 2>/dev/null
+
+# 2. Ganti di config Xray
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/xray/config.json 2>/dev/null
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/xray/*.json 2>/dev/null
+
+# 3. Ganti di Nginx
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/nginx/conf.d/*.conf 2>/dev/null
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/nginx/nginx.conf 2>/dev/null
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/nginx/sites-enabled/* 2>/dev/null
+
+# 4. Ganti di Haproxy
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/haproxy/haproxy.cfg 2>/dev/null
+
+# 5. Ganti di file lain yang nyimpen domain
+sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" /etc/hosts 2>/dev/null
+grep -r -l "$OLD_DOMAIN" /usr/bin/* 2>/dev/null | xargs sed -i "s/$OLD_DOMAIN/$NEW_DOMAIN/g" 2>/dev/null
+
+echo "Domain berhasil diganti!"
+echo "Domain baru : $NEW_DOMAIN"
+echo ""
+echo "Restart layanan..."
+systemctl restart nginx haproxy 2>/dev/null
+systemctl restart vmess@config vless@config trojan@config 2>/dev/null
+systemctl restart xray 2>/dev/null
+
+echo ""
+echo "Selesai! Jangan lupa pointing DNS $NEW_DOMAIN ke IP VPS ini,"
+echo "dan renew SSL kalau pakai acme.sh / certbot."
+echo ""
+read -n1 -s -r -p "Tekan tombol untuk kembali ke service-menu"
+service-menu
