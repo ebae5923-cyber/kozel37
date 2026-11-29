@@ -1,0 +1,46 @@
+#!/bin/bash
+# Backup VPS - dipanggil dari service-menu [4]
+# kozel37/project/backup
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                               BACKUP VPS                            ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+DOMAIN=$(cat /etc/xray/domain 2>/dev/null)
+DATE=$(date +"%Y-%m-%d_%H-%M-%S")
+BACKUP_DIR="/root/backup"
+BACKUP_FILE="backup-$DOMAIN-$DATE.zip"
+mkdir -p $BACKUP_DIR
+
+echo "1) Backup Sekarang (ke /root/backup)"
+echo "2) Lihat Daftar Backup"
+echo "3) Restore Backup"
+echo "4) Hapus Backup Lama"
+echo "0) Kembali"
+echo ""
+read -p " Pilih : " opt
+
+case $opt in
+  1)
+    echo ""
+    echo "Membuat backup..."
+    echo "File : $BACKUP_DIR/$BACKUP_FILE"
+    echo ""
+    TMP_DIR="/tmp/backup-$DATE"
+    mkdir -p $TMP_DIR
+
+    # Copy config penting
+    cp -r /etc/xray $TMP_DIR/ 2>/dev/null
+    cp -r /etc/nginx $TMP_DIR/ 2>/dev/null
+    cp -r /etc/haproxy $TMP_DIR/ 2>/dev/null
+    cp -r /etc/ssh $TMP_DIR/ 2>/dev/null
+    cp -r /etc/dropbear $TMP_DIR/ 2>/dev/null
+    cp -r /etc/openvpn $TMP_DIR/ 2>/dev/null
+    cp -r /etc/slowdns $TMP_DIR/ 2>/dev/null
+    cp /etc/passwd /etc/shadow /etc/group /etc/gshadow $TMP_DIR/ 2>/dev/null
+    cp /etc/crontab $TMP_DIR/ 2>/dev/null
+    cp /etc/banner /etc/issue.net $TMP_DIR/ 2>/dev/null
+    cp /etc/xray/domain $TMP_DIR/domain 2>/dev/null
+    cp /root/*.sh
