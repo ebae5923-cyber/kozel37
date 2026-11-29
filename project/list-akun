@@ -1,0 +1,11 @@
+#!/bin/bash
+clear
+echo "===== LIST AKUN ====="
+echo "--- SSH ---"
+grep "/bin/bash" /etc/passwd | cut -d: -f1 | grep -v "root"
+echo ""
+echo "--- VMESS / VLESS / TROJAN ---"
+grep "^###" /etc/xray/config.json 2>/dev/null | awk '{print $2" - Exp: "$3}'
+echo ""
+read -n 1 -s -r -p "Tekan tombol untuk kembali"
+menu
