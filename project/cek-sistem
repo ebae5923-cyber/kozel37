@@ -1,0 +1,36 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; WHT='\e[1;37m'; PNK='\e[1;35m'; BG='\e[48;5;54m'; GRN='\e[1;32m'; RED='\e[1;31m'
+count_accounts() {
+    if [ ! -e "/etc/xray/$1/.$1.db" ]; then mkdir -p "/etc/xray/$1"; touch "/etc/xray/$1/.$1.db"; fi
+    cat "/etc/xray/$1/.$1.db" | grep "###" | wc -l
+}
+vm=$(count_accounts "vmess"); vl=$(count_accounts "vless"); tr=$(count_accounts "trojan"); ss=$(count_accounts "shadowsocks")
+ssh=$(cat "/etc/ssh/.ssh.db" 2>/dev/null | grep "###" | wc -l)
+cek_status() { if systemctl is-active --quiet $1; then echo -e "${GRN}ON${NC}"; else echo -e "${RED}OFF${NC}"; fi; }
+echo -e "${BG}${YEL}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${YEL}│ ${YEL}◆ INFORMASI SISTEM${NC}                                            ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ────────────────────────────────────────────────────────────── ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}SISTEM    : $(grep -w PRETTY_NAME /etc/os-release | cut -d= -f2 | tr -d '"' | head -c35)${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}RAM       : $(free -m | awk 'NR==2 {printf "%s / %s MB", $3, $2}')${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}UPTIME    : $(uptime -p 2>/dev/null | cut -d ' ' -f 2-4)${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}CPU CORE  : $(nproc) Core${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}ISP       : $(curl -s ipinfo.io/org 2>/dev/null | cut -d ' ' -f 2-3 | head -c35)${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}IP PUBLIK : $(curl -s ipv4.icanhazip.com 2>/dev/null)${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}DOMAIN    : $(head -n1 /etc/xray/domain 2>/dev/null)${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${BG}${CYA}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${CYA}│ ${YEL}◆ STATUS LAYANAN${NC}                                              ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${WHT}NGINX : $(cek_status nginx)  SSH : $(cek_status ssh)  DROPBEAR : $(cek_status dropbear)${NC} ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}│ ${WHT}HAPROXY : $(cek_status haproxy)  XRAY : $(cek_status xray)${NC} ${BG}${CYA}│${NC}"
+echo -e "${BG}${CYA}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${BG}${YEL}╭────────────────────────────────────────────────────────────────╮${NC}"
+echo -e "${BG}${YEL}│ ${YEL}◆ JUMLAH AKUN${NC}                                               ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}SSH : $ssh Akun | VMESS : $vm Akun | VLESS : $vl Akun${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}│ ${WHT}TROJAN : $tr Akun | SHADOWSOCKS : $ss Akun${NC} ${BG}${YEL}│${NC}"
+echo -e "${BG}${YEL}╰────────────────────────────────────────────────────────────────╯${NC}"
+echo ""
+read -n 1 -s -r -p "Tekan tombol apapun untuk kembali..."
+service-menu
