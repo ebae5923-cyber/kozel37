@@ -1,0 +1,11 @@
+#!/bin/bash
+clear
+echo "Membersihkan Cache & Log..."
+sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null
+truncate -s 0 /var/log/syslog 2>/dev/null
+truncate -s 0 /var/log/auth.log 2>/dev/null
+journalctl --vacuum-time=1d 2>/dev/null
+apt autoremove -y >/dev/null 2>&1
+apt clean >/dev/null 2>&1
+echo "Cache bersih!"
+sleep 1; menu
