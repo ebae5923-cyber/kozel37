@@ -1,0 +1,9 @@
+#!/bin/bash
+clear
+echo "===== SPEEDTEST ====="
+if ! command -v speedtest-cli >/dev/null; then
+  apt install -y speedtest-cli >/dev/null 2>&1
+fi
+speedtest-cli
+read -n 1 -s -r -p "Tekan tombol untuk kembali"
+menu
