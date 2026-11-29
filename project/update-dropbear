@@ -1,0 +1,44 @@
+#!/bin/bash
+# Update Dropbear - dari SC Alrescha79 (features -> dropbear_update)
+# Versi: 2017.75 / 2019.78 / 2022.82 / 2024.84 / 2025.87
+# Sumber: https://matt.ucc.asn.au/dropbear/releases/
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                       UPDATE VERSI DROPBEAR                           ║"
+echo "╠═══════════════════════════════════════════════════════════════════════╣"
+echo "║ 1) Dropbear (2017)                                                    ║"
+echo "║ 2) Dropbear (2019)                                                    ║"
+echo "║ 3) Dropbear (2022)                                                    ║"
+echo "║ 4) Dropbear (2024)                                                    ║"
+echo "║ 5) Dropbear (2025)                                                    ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+read -p "Pilih opsi [1-5 or x]: " pilihan
+
+case $pilihan in
+  1) VER="2017.75" ;;
+  2) VER="2019.78" ;;
+  3) VER="2022.82" ;;
+  4) VER="2024.84" ;;
+  5) VER="2025.87" ;;
+  x|X) echo "Kembali ke menu utama"; exit 0 ;;
+  *) echo "Invalid choice. Please try again."; exit 1 ;;
+esac
+
+cd /root || cd ~
+echo "Download Dropbear $VER..."
+wget https://matt.ucc.asn.au/dropbear/releases/dropbear-$VER.tar.bz2
+bzip2 -cd dropbear-$VER.tar.bz2 | tar xvf -
+cd dropbear-$VER || exit 1
+./configure
+make && make install
+
+[ -f /usr/sbin/dropbear ] && mv /usr/sbin/dropbear /usr/sbin/dropbear1
+ln -sf /usr/local/sbin/dropbear /usr/sbin/dropbear
+
+grep -qx "/bin/false" /etc/shells || echo "/bin/false" >> /etc/shells
+grep -qx "/usr/sbin/nologin" /etc/shells || echo "/usr/sbin/nologin" >> /etc/shells
+
+/etc/init.d/dropbear restart
+cd ~
+echo "Selesai. Dropbear sekarang versi $VER"
