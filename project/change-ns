@@ -1,0 +1,27 @@
+#!/bin/bash
+clear
+NC='\e[0m'; YEL='\e[1;33m'; CYA='\e[1;36m'; GRN='\e[1;32m'; RED='\e[1;31m'; WHT='\e[1;37m'
+NS_OLD=$(cat /etc/xray/nsdomain 2>/dev/null || echo "Belum Set")
+DOM=$(cat /etc/xray/domain 2>/dev/null || echo "Belum Set")
+echo -e "${CYA}╭────────────────────────────────────────────────────────╮${NC}"
+echo -e "${CYA}│ ${YEL}◆ GANTI NS DOMAIN - SLOWDNS${NC}                             ${CYA}│${NC}"
+echo -e "${CYA}│ ${WHT}Domain Utama : $DOM${NC}"
+echo -e "${CYA}│ ${WHT}NS Lama      : $NS_OLD${NC}"
+echo -e "${CYA}╰────────────────────────────────────────────────────────╯${NC}"
+echo ""
+echo -e "${YEL}Contoh NS: ns.kozel37.my.id${NC}"
+echo ""
+read -p " Masukkan NS Domain Baru: " NS_NEW
+if [ -z "$NS_NEW" ]; then
+  echo -e "${RED}NS tidak boleh kosong!${NC}"
+  sleep 1; menu; exit 0
+fi
+echo $NS_NEW > /etc/xray/nsdomain
+echo -e "${GRN}NS berhasil diganti jadi: $NS_NEW${NC}"
+systemctl restart server 2>/dev/null
+systemctl restart client 2>/dev/null
+systemctl restart slowdns 2>/dev/null
+systemctl restart dnss 2>/dev/null
+echo -e "${GRN}SlowDNS di-restart!${NC}"
+read -n 1 -s -r -p "Tekan tombol apapun untuk kembali ke menu"
+menu
