@@ -1,0 +1,42 @@
+#!/bin/bash
+# Mulai Ulang Semua Layanan - dipanggil dari features [6]
+# kozel37/project/restart
+
+clear
+echo "╔═══════════════════════════════════════════════════════════════════════╗"
+echo "║                        MULAI ULANG SEMUA LAYANAN                     ║"
+echo "╚═══════════════════════════════════════════════════════════════════════╝"
+echo ""
+
+echo "[1/9] Restart SSH..."
+systemctl restart ssh 2>/dev/null; /etc/init.d/ssh restart 2>/dev/null
+
+echo "[2/9] Restart Dropbear..."
+/etc/init.d/dropbear restart 2>/dev/null; systemctl restart dropbear 2>/dev/null
+
+echo "[3/9] Restart WS..."
+systemctl restart ws 2>/dev/null
+
+echo "[4/9] Restart Nginx..."
+systemctl restart nginx 2>/dev/null
+
+echo "[5/9] Restart Haproxy..."
+systemctl restart haproxy 2>/dev/null
+
+echo "[6/9] Restart OpenVPN..."
+systemctl restart openvpn 2>/dev/null; systemctl restart openvpn-server@server 2>/dev/null
+
+echo "[7/9] Restart SlowDNS..."
+systemctl restart slowdns 2>/dev/null; systemctl restart client-slowdns server-slowdns 2>/dev/null
+
+echo "[8/9] Restart Xray..."
+systemctl restart vmess@config vless@config trojan@config 2>/dev/null; systemctl restart xray 2>/dev/null
+
+echo "[9/9] Restart Cron..."
+systemctl restart cron 2>/dev/null
+
+echo ""
+echo "Semua layanan berhasil di-restart!"
+echo ""
+read -n1 -s -r -p "Tekan tombol untuk kembali ke Menu Sistem & Fitur"
+features
